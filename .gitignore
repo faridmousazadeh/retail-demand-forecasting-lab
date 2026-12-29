@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.xlsx
+*.zip
+data/raw/
+training/output/
+.pytest_cache/
