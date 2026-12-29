@@ -1,0 +1,46 @@
+name: Retail forecasting model and API checks
+on:
+  push:
+    paths:
+      - 'retail_api/**'
+      - 'docs/data/**'
+      - 'docs/*.js'
+      - 'docs/*.html'
+      - 'docs/*.css'
+      - 'tests/test_model.cjs'
+      - '.github/workflows/retail-api.yml'
+  pull_request:
+    paths:
+      - 'retail_api/**'
+      - 'docs/data/**'
+      - 'docs/*.js'
+      - 'docs/*.html'
+      - 'docs/*.css'
+      - 'tests/test_model.cjs'
+      - '.github/workflows/retail-api.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: retail_api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: retail_api/requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest -v
+      - run: python verify_published_data.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Browser inference parity tests
+        working-directory: .
+        run: node --test tests/test_model.cjs
